@@ -136,6 +136,9 @@ fun ChatDrawer(
     permanent: Boolean = false,
     open: Boolean = true,
     onShowScreen: (() -> Unit)? = null,
+    modelLabel: String? = null,
+    modelCount: Int = 0,
+    onModelPicker: () -> Unit = {},
 ) {
     val c = MikaTheme.colors
     val searchActive = canSearch && !archivedView && query.isNotBlank()
@@ -171,7 +174,31 @@ fun ChatDrawer(
             if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
             else {
                 onUpdate?.let { UpdateButton(haze, it); Spacer(Modifier.width(10.dp)) }
+                SettingsButton(haze, dot = !readiness(check).second, onClick = onSettings)
+                Spacer(Modifier.width(8.dp))
                 NewChatButton(haze, onClick = onNew)
+            }
+        }
+        if (!selecting && !archivedView && !searchMode) {
+            val modelSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = DrawerRowOuter)
+                    .height(58.dp)
+                    .glass(haze, androidx.compose.foundation.shape.RoundedCornerShape(18.dp), modelSource)
+                    .clickable(modelSource, indication = null, onClick = onModelPicker)
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp),
+            ) {
+                androidx.compose.material3.Icon(MikaIcons.Spark, null, Modifier.size(20.dp), tint = c.accent)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(modelLabel ?: "Choose an available model", style = MikaType.BodyStrong, color = c.ink, maxLines = 1)
+                    Text(
+                        if (modelCount > 0) "$modelCount configured models · Tap to switch" else "Configure a model to get started",
+                        style = MikaType.Micro, color = c.ink3, maxLines = 1,
+                    )
+                }
+                Text("⌄", style = MikaType.BodyStrong, color = c.ink2)
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -353,8 +380,20 @@ fun ChatDrawer(
                     onQueryChange("")
                     focusManager.clearFocus()
                 },
-                settingsDot = !readiness(check).second,
-                onSettings = onSettings,
+                onChats = {
+                    onQueryChange("")
+                    if (archivedView) onExitArchive()
+                    if (selecting) onExitSelect()
+                    searchFocused = false
+                },
+                onProjects = {
+                    onQueryChange("")
+                    if (archivedView) onExitArchive()
+                    if (selecting) onExitSelect()
+                    searchFocused = false
+                    onNewProject()
+                },
+                onUpgrade = onPlans,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
