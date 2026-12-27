@@ -523,6 +523,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     override fun onCreate() {
         super.onCreate()
+        scope.launch(Dispatchers.IO) { runCatching { com.wangzan101.mika.media.MediaStoreWriter.ensureUserFolders(this@MikaApp) } }
         // 冷启动度量:主线程上每一步的耗时,走完记进诊断信息(见 StartupTimer)
         val t = com.wangzan101.mika.diag.StartupTimer()
         // 最先装上:之后的启动工作出错也有记录;顺带补记系统记下的上次退出(ANR、native 崩溃、低内存),数一下是不是连着崩
