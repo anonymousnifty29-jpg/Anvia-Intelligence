@@ -57,13 +57,22 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
 
         private val systemManaged get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
-        fun current(context: Context): AppLanguage = fromTag(
+        fun current(context: Context): AppLanguage {
+            // ANVIA ships an English-only interface; pin the app locale independently of the device locale.
             if (systemManaged) {
-                context.getSystemService(LocaleManager::class.java).applicationLocales.takeUnless { it.isEmpty }?.get(0)?.toLanguageTag()
+                val manager = context.getSystemService(LocaleManager::class.java)
+                if (manager.applicationLocales.toLanguageTags() != "en") {
+                    manager.applicationLocales = LocaleList.forLanguageTags("en")
+                }
             } else {
-                legacy(context)
-            },
-        )
+                context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit().putString(KEY_TAG, "en").apply()
+                legacyTag = "en"
+                legacyLoaded = true
+                cached = null
+            }
+            return English
+        }
 
         /**
          * 实际生效的语言:选定语言直接返回;跟随系统时按系统当前语言映射到支持的某一项
@@ -86,7 +95,7 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
             else system.toLanguageTag().takeIf { it.isNotBlank() } ?: English.tag!!
 
         /** 语言标签对应哪一项:见 [fromTag];标签里没写文字体系时,按 ICU 的常见写法补出来。 */
-        fun fromTag(tag: String?): AppLanguage = fromTag(tag) { ULocale.addLikelySubtags(ULocale.forLanguageTag(it)).script }
+        fun fromTag(tag: String?): AppLanguage = English
 
         /**
          * 中文按文字体系分:写的或 [likelyScript] 补出的是 Hant 就是繁體中文,别的中文是简体中文;
@@ -113,17 +122,18 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
 
         /** 换语言并重建界面。安卓 13 起交给系统(系统自己重建);之前记在本地,重建 [context] 所在的界面。 */
         fun set(context: Context, language: AppLanguage) {
+            // Keep every build on the English UI regardless of device or restored app-language settings.
             if (systemManaged) {
-                context.getSystemService(LocaleManager::class.java).applicationLocales =
-                    language.tag?.let(LocaleList::forLanguageTags) ?: LocaleList.getEmptyLocaleList()
-                return
+                context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags("en")
+            } else {
+                context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit().putString(KEY_TAG, "en").commit()
+                legacyTag = "en"
+                legacyLoaded = true
+                cached = null
+                applyDefaultLocale(context)
+                context.activity()?.recreate()
             }
-            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_TAG, language.tag).commit()
-            legacyTag = language.tag
-            legacyLoaded = true
-            cached = null
-            applyDefaultLocale(context)
-            context.activity()?.recreate()
         }
 
         /** 恢复备份时把备份里的语言标签写回系统(安卓 13+)或清掉内存缓存让下次启动重读旧配置。 */
