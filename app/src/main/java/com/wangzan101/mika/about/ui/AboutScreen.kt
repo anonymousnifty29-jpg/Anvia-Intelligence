@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.RowScope
 import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.components.AnviaLogo
 import androidx.compose.ui.res.stringResource
 import android.widget.Toast
 import android.content.Intent
