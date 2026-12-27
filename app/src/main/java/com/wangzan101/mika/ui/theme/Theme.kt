@@ -118,8 +118,8 @@ fun ComponentActivity.systemBarsFor(dark: Boolean) {
 fun MikaTheme(
     dark: Boolean = appearanceDark(),
     accent: ThemeAccent = appearanceAccent(),
-    style: ThemeStyle = appearanceStyle(),
     reduceMotion: Boolean = false,
+    style: ThemeStyle = appearanceStyle(),
     content: @Composable () -> Unit,
 ) {
     // 背景图片设了「强调色跟随图片」时,用图上的主色代替设置里选的强调色
