@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -578,6 +579,9 @@ internal fun SettingsContent(
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val check = Prerequisites.check(status, hasMainModel = mainModel != null)
+    val context = LocalContext.current
+    val paymentFlags = remember(context) { FeatureFlags.get(context) }
+    val paymentFullAccess by remember(paymentFlags) { paymentFlags.paymentFullAccessChanges() }.collectAsState(paymentFlags.paymentFullAccess())
     if (searchQuery.isNotEmpty()) BackHandler { onSearchQuery("") }
     PageScaffold(stringResource(R.string.settings_title), onBack, scrollState = scrollState, viewportModifier = Modifier.imePadding()) {
         SettingsSearchBar(searchQuery, onSearchQuery)
@@ -606,7 +610,15 @@ internal fun SettingsContent(
                 PhoneOpsPill(status)
                 RowChevron()
             }
-            // 一直要开着的系统权限归在这一页;功能页缺了只出提示,点了跳过来
+            ListRow(
+                MikaIcons.Shield,
+                "Payment permissions",
+                if (paymentFullAccess) "Full Access preference · secure bank approval still required" else "Ask First · confirm each payment action",
+                onClick = { paymentFlags.setPaymentFullAccess(!paymentFullAccess) },
+            ) {
+                Switch(checked = paymentFullAccess, onCheckedChange = paymentFlags::setPaymentFullAccess)
+            }
+            // System permissions are listed here; missing permissions can be opened from the relevant feature.
             permissions?.let { (value, tone) ->
                 ListRow(MikaIcons.Shield, stringResource(R.string.settings_permissions), onClick = onOpenPermissions, modifier = Modifier.testTag("settings-permissions")) {
                     RowValue(value, tone); RowChevron()
