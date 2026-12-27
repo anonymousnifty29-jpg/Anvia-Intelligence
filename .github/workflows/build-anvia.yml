@@ -158,6 +158,21 @@ jobs:
           """.replace("TARGET", target))
           EOF
           python3 /tmp/brand.py
+      - name: Keep user interface resources English-only
+        run: |
+          python3 - <<'PY'
+          import pathlib, shutil
+          language_dirs = [
+              "ar", "b+ug+Latn", "b+zh+Hant", "es", "fa", "in",
+              "ja", "ko", "pt", "ru", "tr", "ug", "vi", "zh"
+          ]
+          for root in (pathlib.Path("app/src/main/res"), pathlib.Path("core/src/main/res")):
+              for suffix in language_dirs:
+                  folder = root / ("values-" + suffix)
+                  if folder.exists():
+                      shutil.rmtree(folder)
+          print("Removed translated resource folders; default English resources remain.")
+          PY
       - name: Build APK
         run: |
           chmod +x gradlew
