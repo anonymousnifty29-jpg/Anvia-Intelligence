@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.RowScope
 import com.wangzan101.mika.ui.components.MikaSheet
 import androidx.compose.ui.res.stringResource
 import android.widget.Toast
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
@@ -75,7 +78,7 @@ import com.wangzan101.mika.ui.DiagnosticsSheet
 import com.wangzan101.mika.ui.MarkdownText
 
 /** 关于页上点开的底部面板。 */
-private enum class AboutSheet { Update, Changelog, Feedback, Group, Diagnostics }
+private enum class AboutSheet { Update, Changelog, Feedback, Group, Diagnostics, Support }
 
 /**
  * 关于 Mika:顶上图标、名字、一句话介绍、版本(Beta 标记、构建编号);下面一张更新卡(检查更新、自动更新、
@@ -158,6 +161,7 @@ fun AboutScreen(
             ListRow(MikaIcons.Lines, AboutCopy.CHANGELOG, onClick = { sheet = AboutSheet.Changelog }) { RowChevron() }
         }
         GroupCard {
+            ListRow(MikaIcons.Mail, "Contact support", "Send a message to support@pooravtech.in", first = true, onClick = { sheet = AboutSheet.Support }) { RowChevron() }
             ListRow(MikaIcons.Bug, AboutCopy.FEEDBACK, first = true, onClick = { sheet = AboutSheet.Feedback }) { RowChevron() }
             ListRow(MikaIcons.Chats, AboutCopy.GROUP, AboutCopy.GROUP_SUB, onClick = { sheet = AboutSheet.Group }) { RowChevron() }
             ListRow(MikaIcons.XMark, AboutCopy.FOLLOW, MikaLinks.X_HANDLE, onClick = { onOpenUrl(MikaLinks.X) }) { RowChevron() }
@@ -178,7 +182,8 @@ fun AboutScreen(
                     .testTag("about-license"),
                 style = MikaType.Hint, color = c.ink3, textAlign = TextAlign.Center,
             )
-            Text(AboutCopy.AUTHOR, Modifier.padding(top = 2.dp), style = MikaType.Hint, color = c.ink3)
+            Text("Made by POORAV TECHNOLOGIES", Modifier.padding(top = 2.dp), style = MikaType.Hint, color = c.ink3)
+            Text("Support: support@pooravtech.in", Modifier.padding(top = 3.dp).clickable { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:support@pooravtech.in"))) }, style = MikaType.Hint, color = c.ink3)
         }
     }
 
@@ -195,6 +200,7 @@ fun AboutScreen(
         )
         AboutSheet.Group -> GroupSheet(onSave = saveQr, onDismiss = close)
         AboutSheet.Diagnostics -> DiagnosticsSheet(diagnostics, onDismiss = close)
+        AboutSheet.Support -> SupportForm(onDismiss = close)
         null -> Unit
     }
 }
@@ -210,7 +216,7 @@ private fun Hero(versionName: String, build: String, beta: Boolean) {
             painterResource(R.drawable.mika_launcher_art), contentDescription = null,
             Modifier.size(72.dp).clip(RoundedCornerShape(MikaRadius.Bubble)),
         )
-        Text("Mika", Modifier.padding(top = 12.dp), style = MikaType.Title, fontWeight = FontWeight.Bold, color = c.ink)
+        Text("ANVIA INTELLIGENCE", Modifier.padding(top = 12.dp), style = MikaType.Title, fontWeight = FontWeight.Bold, color = c.ink)
         Text(AboutCopy.TAGLINE, Modifier.padding(top = 4.dp), style = MikaType.Caption, color = c.ink2, textAlign = TextAlign.Center)
         Row(Modifier.padding(top = 10.dp).testTag("about-version"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(AboutCopy.version(versionName), style = MikaType.Hint, color = c.ink3)
@@ -307,6 +313,34 @@ private fun ChangelogSheet(latest: ReleaseInfo?, onOpenAll: () -> Unit, onDismis
     }
 }
 
+@Composable
+private fun SupportForm(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    var name by rememberSaveable { mutableStateOf("") }
+    var replyEmail by rememberSaveable { mutableStateOf("") }
+    var subject by rememberSaveable { mutableStateOf("") }
+    var message by rememberSaveable { mutableStateOf("") }
+    AboutSheetFrame("Contact support", "POORAV TECHNOLOGIES · support@pooravtech.in", "support-form", onDismiss) {
+        OutlinedTextField(value = name, onValueChange = { name = it }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp), label = { Text("Your name (optional)") }, singleLine = true)
+        OutlinedTextField(value = replyEmail, onValueChange = { replyEmail = it }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Your email (optional)") }, singleLine = true)
+        OutlinedTextField(value = subject, onValueChange = { subject = it }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Subject") }, singleLine = true)
+        OutlinedTextField(value = message, onValueChange = { message = it }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("How can we help?") }, minLines = 4)
+        MikaButton("Send support request", {
+            val body = buildString {
+                if (name.isNotBlank()) append("Name: $name\n")
+                if (replyEmail.isNotBlank()) append("Reply email: $replyEmail\n")
+                append("\n$message")
+            }
+            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:support@pooravtech.in"))
+                .putExtra(Intent.EXTRA_SUBJECT, subject.ifBlank { "ANVIA Intelligence support request" })
+                .putExtra(Intent.EXTRA_TEXT, body)
+            runCatching { context.startActivity(intent) }
+                .onFailure { Toast.makeText(context, "No email app is available on this device.", Toast.LENGTH_LONG).show() }
+                .onSuccess { onDismiss() }
+        }, Modifier.fillMaxWidth().padding(top = 14.dp), enabled = subject.isNotBlank() && message.isNotBlank())
+        Text("Your email app will open so you can review and send the request.", Modifier.padding(top = 8.dp), style = MikaType.Hint, color = MikaTheme.colors.ink3)
+    }
+}
 @Composable
 private fun FeedbackSheet(onGitHub: () -> Unit, onDiagnostics: () -> Unit, onDismiss: () -> Unit) {
     AboutSheetFrame(AboutCopy.FEEDBACK, AboutCopy.FEEDBACK_SHEET_SUB, "feedback-sheet", onDismiss) {
