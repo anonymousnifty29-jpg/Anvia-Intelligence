@@ -87,12 +87,12 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     }
 
     /** Selected visual preset; updates the UI immediately. */
-    fun themeStyle(): ThemeStyle = ThemeStyle.parse(prefs.getString(THEME_STYLE, null))
+    fun themeStyle(): ThemeStyle = ThemeStyle.LiquidGlass
 
     fun themeStyleChanges(): Flow<ThemeStyle> = changes(setOf(THEME_STYLE), ::themeStyle)
 
     fun setThemeStyle(style: ThemeStyle) {
-        prefs.edit().putString(THEME_STYLE, style.name).commit()
+        prefs.edit().putString(THEME_STYLE, ThemeStyle.LiquidGlass.name).commit()
     }
 
     /** 强调色(见 [ThemeAccent]),默认蓝色。和外观一样跟着 [themeAccentChanges] 当场换,不用重建。 */
@@ -129,12 +129,12 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     }
 
     /** 自定义 logo 的版本号(图在 `files/logo/`,见 `ui/theme/LogoImage.kt`);0 是默认 logo。 */
-    fun logoVersion(): Long = prefs.getLong(LOGO_VERSION, 0L)
+    fun logoVersion(): Long = 0L
 
-    fun logoVersionChanges(): Flow<Long> = changes(setOf(LOGO_VERSION), ::logoVersion)
+    fun logoVersionChanges(): Flow<Long> = kotlinx.coroutines.flow.flowOf(0L)
 
     fun setLogoVersion(version: Long) {
-        prefs.edit().putLong(LOGO_VERSION, version).commit()
+        // ANVIA branding is fixed; user-provided logo replacement is disabled.
     }
 
     /** Payment permission preference only; payment PINs are never stored here. Default is Ask First. */
