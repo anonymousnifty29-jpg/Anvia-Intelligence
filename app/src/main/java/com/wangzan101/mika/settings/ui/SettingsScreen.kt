@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
-import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -616,7 +615,7 @@ internal fun SettingsContent(
                 if (paymentFullAccess) "Full Access preference · secure bank approval still required" else "Ask First · confirm each payment action",
                 onClick = { paymentFlags.setPaymentFullAccess(!paymentFullAccess) },
             ) {
-                Switch(checked = paymentFullAccess, onCheckedChange = paymentFlags::setPaymentFullAccess)
+                MikaSwitch(checked = paymentFullAccess, onCheckedChange = paymentFlags::setPaymentFullAccess)
             }
             // System permissions are listed here; missing permissions can be opened from the relevant feature.
             permissions?.let { (value, tone) ->
