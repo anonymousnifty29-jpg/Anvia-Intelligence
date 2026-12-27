@@ -87,11 +87,6 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
             if (!LogoImage.import(context, uri)) Toast.makeText(context, R.string.skin_failed, Toast.LENGTH_SHORT).show()
         }
     }
-    var languageOpen by rememberSaveable { mutableStateOf(false) }
-    if (languageOpen) {
-        BackHandler { languageOpen = false }
-        return LanguagePickScreen(language, onLanguage, onBack = { languageOpen = false })
-    }
     PageScaffold(stringResource(R.string.appearance_title), onBack) {
         GroupLabel(stringResource(R.string.appearance_group))
         GroupCard {
@@ -144,16 +139,6 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
                     RowChevron()
                 }
                 if (logoVersion != 0L) ListRow(null, stringResource(R.string.logo_reset), onClick = { LogoImage.clear(context) })
-            }
-        }
-        GroupLabel(stringResource(R.string.language_title))
-        GroupCard {
-            ListRow(
-                null, stringResource(R.string.language_title), first = true, onClick = { languageOpen = true },
-                modifier = Modifier.focusHighlightTarget(SettingsFocusKey.APP_LANGUAGE).testTag("language-row"),
-            ) {
-                RowValue(languageLabel(language))
-                RowChevron()
             }
         }
     }
