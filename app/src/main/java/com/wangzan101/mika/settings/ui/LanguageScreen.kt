@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.ThemeAccent
 import com.wangzan101.mika.settings.ThemeMode
+import com.wangzan101.mika.settings.ThemeStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -74,6 +75,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
     // 跟着设置走:任务里改了外观,这页也对得上
     val themeMode by remember(flags) { flags.themeModeChanges() }.collectAsState(flags.themeMode())
     val themeAccent by remember(flags) { flags.themeAccentChanges() }.collectAsState(flags.themeAccent())
+    val themeStyle by remember(flags) { flags.themeStyleChanges() }.collectAsState(flags.themeStyle())
     val skin by remember(flags) { flags.skinChanges() }.collectAsState(flags.skin())
     val scope = rememberCoroutineScope()
     val pickSkin = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -99,6 +101,28 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
                             // 界面跟着设置当场换颜色,不重建,页面和滚动位置都不丢
                             if (m != themeMode) flags.setThemeMode(m)
                         },
+                    )
+                }
+            }
+        }
+        GroupLabel("Visual style")
+        GroupCard {
+            Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.APPEARANCE)) {
+                ThemeStyle.entries.forEachIndexed { idx, style ->
+                    val label = when (style) {
+                        ThemeStyle.Minimal -> "Minimal"
+                        ThemeStyle.LiquidGlass -> "Liquid Glass"
+                        ThemeStyle.Brutalist -> "Brutalist"
+                        ThemeStyle.Maximal -> "Maximal"
+                        ThemeStyle.Neumorphic -> "Neumorphic"
+                        ThemeStyle.Frontier -> "Frontier"
+                        ThemeStyle.Classic -> "Classic"
+                    }
+                    RadioRow(
+                        label,
+                        selected = style == themeStyle,
+                        first = idx == 0,
+                        onClick = { if (style != themeStyle) flags.setThemeStyle(style) },
                     )
                 }
             }
