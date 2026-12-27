@@ -99,11 +99,6 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
         GroupCard {
             Text("Maximalist Liquid Glass", Modifier.padding(horizontal = 16.dp, vertical = 14.dp), style = MikaType.Body, color = MikaTheme.colors.ink)
         }
-        GroupLabel(stringResource(R.string.accent_group))
-        GroupCard {
-            // 背景图片的颜色在当强调色时,这里选的暂时不用,色块变淡
-            AccentSwatches(themeAccent, enabled = skin.accentHue == null, onPick = { if (it != themeAccent) flags.setThemeAccent(it) })
-        }
         GroupLabel(stringResource(R.string.appearance_images_group))
         GroupCard {
             Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.BACKGROUND_SKIN)) {
@@ -121,22 +116,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
                 }
             }
         }
-        // Logo 单独一组;组名和下面那一行重复,不加
-        Spacer(Modifier.height(12.dp))
-        GroupCard {
-            Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.CUSTOM_LOGO)) {
-                // 悬浮胶囊和 App 内的 logo 换成用户的图;关于页和桌面图标不变
-                ListRow(
-                    null, stringResource(R.string.logo_group), first = true,
-                    note = stringResource(R.string.logo_about),
-                    onClick = { pickLogo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                ) {
-                    MikaLogo(28.dp)
-                    RowChevron()
-                }
-                if (logoVersion != 0L) ListRow(null, stringResource(R.string.logo_reset), onClick = { LogoImage.clear(context) })
-            }
-        }
+
     }
 }
 
