@@ -123,6 +123,27 @@ internal class MediaStoreWriter(context: Context, val collection: Uri, directory
         fun movies(context: Context) = MediaStoreWriter(context, MediaStore.Video.Media.EXTERNAL_CONTENT_URI, "Movies/ANVIA Intelligence")
 
         /** 启动时清各个目录里上次没写完的空壳;「下载/Mika」连同它下面的分享副本一起清。一处失败不影响别处。 */
+        /** Create the user-visible folders on first launch with hidden .nomedia markers. */
+        fun ensureUserFolders(context: Context) {
+            val resolver = context.contentResolver
+            val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            val folders = listOf(
+                "Download/ANVIA Intelligence/Uploads/",
+                "Download/ANVIA Intelligence/Downloads/",
+                "Download/ANVIA Intelligence/Created/",
+            )
+            folders.forEach { folder -> runCatching {
+                val exists = resolver.query(collection, arrayOf(MediaColumns._ID),
+                    "${MediaColumns.DISPLAY_NAME} = ? AND ${MediaColumns.RELATIVE_PATH} = ?",
+                    arrayOf(".nomedia", folder), null)?.use { it.moveToFirst() } ?: false
+                if (!exists) resolver.insert(collection, ContentValues().apply {
+                    put(MediaColumns.DISPLAY_NAME, ".nomedia")
+                    put(MediaColumns.RELATIVE_PATH, folder)
+                    put(MediaColumns.MIME_TYPE, "application/octet-stream")
+                    put(MediaColumns.IS_PENDING, 0)
+                })
+            } }
+        }
         fun cleanAllPending(context: Context) {
             for (target in listOf(downloads(context), pictures(context), music(context), movies(context))) {
                 runCatching { target.cleanPending() }
