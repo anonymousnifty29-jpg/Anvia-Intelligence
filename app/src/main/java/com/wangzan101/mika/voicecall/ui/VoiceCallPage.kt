@@ -171,6 +171,7 @@ fun VoiceCallPage(
             },
         ) {
             WatchedScreen(call, items, screens)
+            AnviaBitsCompanions(level = level, speaking = turn == VoiceCallTurn.Speaking, working = busy, modifier = Modifier.fillMaxWidth())
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 CallFeed(
                     items = items,
