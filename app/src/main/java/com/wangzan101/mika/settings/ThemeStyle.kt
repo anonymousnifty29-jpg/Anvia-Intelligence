@@ -1,11 +1,10 @@
 package com.wangzan101.mika.settings
 
-/** Seven selectable visual design presets for the app surface palette. */
+/** ANVIA uses one locked visual identity: maximalist Liquid Glass. */
 enum class ThemeStyle {
-    Minimal, LiquidGlass, Brutalist, Maximal, Neumorphic, Frontier, Classic;
+    LiquidGlass;
 
     companion object {
-        fun parse(value: String?): ThemeStyle =
-            entries.firstOrNull { it.name == value } ?: LiquidGlass
+        fun parse(value: String?): ThemeStyle = LiquidGlass
     }
 }
