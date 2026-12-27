@@ -33,6 +33,7 @@ import androidx.activity.enableEdgeToEdge
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.ThemeAccent
 import com.wangzan101.mika.settings.ThemeMode
+import com.wangzan101.mika.settings.ThemeStyle
 import com.wangzan101.mika.ui.components.LocalGlassHaze
 import dev.chrisbanes.haze.HazeState
 
@@ -79,6 +80,15 @@ fun appearanceDark(): Boolean {
     }
 }
 
+/** Selected visual preset. */
+@Composable
+fun appearanceStyle(): ThemeStyle {
+    val context = LocalContext.current
+    val flags = remember(context) { FeatureFlags.get(context) }
+    val style by remember(flags) { flags.themeStyleChanges() }.collectAsState(flags.themeStyle())
+    return style
+}
+
 /** 设置里的强调色(见 [ThemeAccent]);和外观一样,改了当场换、不重建界面。 */
 @Composable
 fun appearanceAccent(): ThemeAccent {
@@ -108,13 +118,14 @@ fun ComponentActivity.systemBarsFor(dark: Boolean) {
 fun MikaTheme(
     dark: Boolean = appearanceDark(),
     accent: ThemeAccent = appearanceAccent(),
+    style: ThemeStyle = appearanceStyle(),
     reduceMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     // 背景图片设了「强调色跟随图片」时,用图上的主色代替设置里选的强调色
     val imageHue = appearanceSkin().accentHue
-    val colors = remember(dark, accent, imageHue) {
-        val base = palette(dark, accent)
+    val colors = remember(dark, accent, style, imageHue) {
+        val base = palette(dark, accent).withStyle(style)
         if (imageHue == null) base else SkinAccent.tone(imageHue, dark).let { (color, on) -> base.withAccent(color, on) }
     }
     val materialColors = remember(colors) { scheme(colors) }
