@@ -15,7 +15,7 @@ import java.io.InputStream
 import java.io.OutputStream
 
 /**
- * 往 MediaStore 的一个集合 [collection]、一个相对目录(如 `Pictures/Mika`)里写文件,不需要存储权限。
+ * 往 MediaStore 的一个集合 [collection]、一个相对目录(如 `Pictures/ANVIA Intelligence`)里写文件,不需要存储权限。
  * 存相册、存音乐库、存影片库、存下载、分享前的副本、浏览器下载都走这里,流程只有这一份:
  * 先建一条待发布(IS_PENDING)的记录,写完才发布,别的 App 看不到半个文件;写入失败或被取消就删掉这条记录;
  * 重名由系统加序号,实际名字用 [displayName] 取;写到一半进程被杀留下的空壳由 [cleanPending] 在下次启动时删。
@@ -108,15 +108,19 @@ internal class MediaStoreWriter(context: Context, val collection: Uri, directory
 
     companion object {
         /** 「下载/Mika」:存到手机的文件。 */
-        fun downloads(context: Context) = MediaStoreWriter(context, MediaStore.Downloads.EXTERNAL_CONTENT_URI, "Download/Mika")
+        fun downloads(context: Context) = MediaStoreWriter(context, MediaStore.Downloads.EXTERNAL_CONTENT_URI, "Download/ANVIA Intelligence/Downloads")
+        /** Dedicated folder for files explicitly imported or uploaded by the user. */
+        fun uploads(context: Context) = MediaStoreWriter(context, MediaStore.Downloads.EXTERNAL_CONTENT_URI, "Download/ANVIA Intelligence/Uploads")
+        /** Dedicated folder for files created by the assistant. */
+        fun created(context: Context) = MediaStoreWriter(context, MediaStore.Downloads.EXTERNAL_CONTENT_URI, "Download/ANVIA Intelligence/Created")
         /** 「下载/Mika/share」:分享给别的 App 前复制出来的独立副本。 */
-        fun shareCopies(context: Context) = MediaStoreWriter(context, MediaStore.Downloads.EXTERNAL_CONTENT_URI, "Download/Mika/share")
+        fun shareCopies(context: Context) = MediaStoreWriter(context, MediaStore.Downloads.EXTERNAL_CONTENT_URI, "Download/ANVIA Intelligence/Downloads/Shared")
         /** 「相册/Mika」。 */
-        fun pictures(context: Context) = MediaStoreWriter(context, MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "Pictures/Mika")
+        fun pictures(context: Context) = MediaStoreWriter(context, MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "Pictures/ANVIA Intelligence")
         /** 「音乐/Mika」。 */
-        fun music(context: Context) = MediaStoreWriter(context, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, "Music/Mika")
+        fun music(context: Context) = MediaStoreWriter(context, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, "Music/ANVIA Intelligence")
         /** 「影片/Mika」。 */
-        fun movies(context: Context) = MediaStoreWriter(context, MediaStore.Video.Media.EXTERNAL_CONTENT_URI, "Movies/Mika")
+        fun movies(context: Context) = MediaStoreWriter(context, MediaStore.Video.Media.EXTERNAL_CONTENT_URI, "Movies/ANVIA Intelligence")
 
         /** 启动时清各个目录里上次没写完的空壳;「下载/Mika」连同它下面的分享副本一起清。一处失败不影响别处。 */
         fun cleanAllPending(context: Context) {
