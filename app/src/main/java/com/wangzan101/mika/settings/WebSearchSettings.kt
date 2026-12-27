@@ -62,12 +62,12 @@ class WebSearchSettings(
                 if (p.takesKey) decrypt(prefs.getString(apiKeyKey(p), null)) else "",
             )
         }
-        val enabled = prefs.getBoolean(ENABLED, false)
+        val enabled = prefs.getBoolean(ENABLED, true)
         val saved = WebSearchProvider.of(prefs.getString(PROVIDER, null))
         if (saved != null) return WebSearchConfig(enabled, saved, stored, grounding)
         return when {
-            grounding.available -> WebSearchConfig(false, WebSearchProvider.Google, stored, grounding)
-            else -> WebSearchConfig(enabled, WebSearchProvider.You, stored, grounding)
+            grounding.available -> WebSearchConfig(true, WebSearchProvider.Google, stored, grounding)
+            else -> WebSearchConfig(true, WebSearchProvider.You, stored, grounding)
         }
     }
 
