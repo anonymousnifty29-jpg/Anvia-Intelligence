@@ -9,6 +9,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +36,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
@@ -59,33 +61,68 @@ internal fun DrawerBottomBar(
     onQueryChange: (String) -> Unit,
     onFocusChange: (Boolean) -> Unit,
     onCancel: () -> Unit,
-    settingsDot: Boolean,
-    onSettings: () -> Unit,
+    onChats: () -> Unit,
+    onProjects: () -> Unit,
+    onUpgrade: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    Column(
         modifier.fillMaxWidth()
-            // 搜索框和设置的外沿和当前对话的浅灰底一样宽
             .padding(start = DrawerRowOuter, end = DrawerRowOuter, top = 8.dp, bottom = 12.dp)
             .testTag("drawer-bottom"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (canSearch) {
-            val source = remember { MutableInteractionSource() }
-            DrawerSearchField(
-                query, onQueryChange,
-                Modifier.weight(1f).glass(haze, PillShape, source),
-                onFocusChange = onFocusChange,
-                interactionSource = source,
-            )
-        }
-        if (searching) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val source = remember { MutableInteractionSource() }
+                DrawerSearchField(
+                    query, onQueryChange,
+                    Modifier.weight(1f).glass(haze, PillShape, source),
+                    onFocusChange = onFocusChange,
+                    interactionSource = source,
+                )
+                if (searching) DrawerSearchCancel(haze, onCancel)
+            }
+        } else if (searching) {
             DrawerSearchCancel(haze, onCancel)
-        } else {
-            // 设置在右下角:用得最少,但习惯在底部找它
-            SettingsButton(haze, dot = settingsDot, onClick = onSettings)
         }
+        if (!searching) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DrawerFooterItem(haze, "💬", "Chats", Modifier.weight(1f), onChats)
+                DrawerFooterItem(haze, "📁", "Projects", Modifier.weight(1f), onProjects)
+                DrawerFooterItem(haze, "✨", "Upgrade", Modifier.weight(1f), onUpgrade)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DrawerFooterItem(
+    haze: HazeState,
+    emoji: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val colors = MikaTheme.colors
+    val source = remember { MutableInteractionSource() }
+    Column(
+        modifier.height(60.dp).glass(haze, RoundedCornerShape(17.dp), source)
+            .clickable(source, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick)
+            .padding(vertical = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(emoji, fontSize = 18.sp)
+        Text(label, style = MikaType.Micro.copy(fontWeight = FontWeight.SemiBold), color = colors.ink2, maxLines = 1)
     }
 }
 
