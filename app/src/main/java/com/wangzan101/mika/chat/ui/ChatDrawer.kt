@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import com.wangzan101.mika.chat.DeleteBatch
 import com.wangzan101.mika.chat.Project
 import androidx.compose.foundation.layout.Arrangement
