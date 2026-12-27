@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import kotlin.math.pow
 
 /**
  * Temporary ANVIA identity mark: a clean infinity symbol in the brand tile.
