@@ -118,7 +118,13 @@ object ProviderPresets {
         ProviderPreset("Ollama", ProviderConfig.Kind.OpenAiCompat, "http://127.0.0.1:11434/v1", caps(), selfHosted = true),
         ProviderPreset("LM Studio", ProviderConfig.Kind.OpenAiCompat, "http://127.0.0.1:1234/v1", caps(), selfHosted = true),
         ProviderPreset("自定义", ProviderConfig.Kind.OpenAiCompat, "", caps()),
-    )
+    ).filterNot { preset ->
+        preset.label in setOf(
+            "DeepSeek", "通义千问", "阿里云百炼 Token Plan", "Kimi", "智谱",
+            "智谱 Coding Plan", "硅基流动", "火山方舟", "火山方舟 Coding Plan",
+            "火山方舟 Agent Plan", "MiniMax", "阶跃星辰", "腾讯混元", "百度千帆",
+        )
+    }
 
     val custom: ProviderPreset get() = all.last()
 
