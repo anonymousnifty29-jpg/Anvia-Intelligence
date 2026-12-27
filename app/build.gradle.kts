@@ -16,7 +16,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.wangzan101.mika"
+        applicationId = "in.pooravtech.anviaintelligence"
         minSdk = 29
         targetSdk = 35
         versionCode = 74
