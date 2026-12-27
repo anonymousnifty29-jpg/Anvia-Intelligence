@@ -47,7 +47,7 @@ fun AnviaBitsCompanions(
     modifier: Modifier = Modifier,
 ) {
     var active by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(working) {
         while (true) {
             delay(if (working) 1050 else 1650)
             active = (active + 1) % bitColors.size
