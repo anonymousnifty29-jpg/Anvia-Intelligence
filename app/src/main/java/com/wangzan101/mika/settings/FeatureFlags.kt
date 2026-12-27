@@ -86,6 +86,15 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         prefs.edit().putString(THEME_MODE, mode.name).commit()
     }
 
+    /** Selected visual preset; updates the UI immediately. */
+    fun themeStyle(): ThemeStyle = ThemeStyle.parse(prefs.getString(THEME_STYLE, null))
+
+    fun themeStyleChanges(): Flow<ThemeStyle> = changes(setOf(THEME_STYLE), ::themeStyle)
+
+    fun setThemeStyle(style: ThemeStyle) {
+        prefs.edit().putString(THEME_STYLE, style.name).commit()
+    }
+
     /** 强调色(见 [ThemeAccent]),默认蓝色。和外观一样跟着 [themeAccentChanges] 当场换,不用重建。 */
     fun themeAccent(): ThemeAccent = ThemeAccent.parse(prefs.getString(THEME_ACCENT, null))
 
@@ -235,6 +244,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val APP_PACE_OVERRIDES = "app_pace_overrides"
         private const val PROACTIVE = "proactive"
         private const val THEME_MODE = "theme_mode"
+        private const val THEME_STYLE = "theme_style"
         private const val SPLASH_SKIP = "splash_skip"
         private const val THEME_ACCENT = "theme_accent"
         private const val SKIN_VERSION = "skin_version"
