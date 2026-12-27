@@ -87,32 +87,71 @@ jobs:
           import android.app.Activity;
           import android.content.Intent;
           import android.graphics.Color;
+          import android.graphics.Typeface;
           import android.os.Bundle;
           import android.os.Handler;
           import android.os.Looper;
+          import android.view.Gravity;
           import android.widget.ImageView;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
 
           public class SplashActivity extends Activity {
               private final Handler handler = new Handler(Looper.getMainLooper());
+              private final String brand = "NAROPIC";
+              private TextView title;
+              private int index = 0;
+              private final Runnable type = new Runnable() {
+                  @Override public void run() {
+                      if (title == null) return;
+                      if (index < brand.length()) {
+                          title.setText(brand.substring(0, ++index));
+                          handler.postDelayed(this, 115);
+                      } else {
+                          handler.postDelayed(next, 850);
+                      }
+                  }
+              };
               private final Runnable next = () -> {
                   startActivity(new Intent().setClassName(this, "TARGET"));
                   finish();
+                  overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
               };
               @Override protected void onCreate(Bundle state) {
                   super.onCreate(state);
+                  getWindow().setStatusBarColor(Color.rgb(250, 250, 248));
+                  getWindow().setNavigationBarColor(Color.rgb(250, 250, 248));
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  root.setGravity(Gravity.CENTER);
+                  root.setBackgroundColor(Color.rgb(250, 250, 248));
                   ImageView logo = new ImageView(this);
-                  logo.setBackgroundColor(Color.rgb(252, 252, 248));
-                  logo.setPadding(96, 96, 96, 96);
-                  logo.setImageDrawable(getDrawable(getResources()
-                      .getIdentifier("anvia_company", "drawable", getPackageName())));
-                  setContentView(logo);
+                  logo.setImageDrawable(getDrawable(getResources().getIdentifier("anvia_company", "drawable", getPackageName())));
+                  logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                  int size = (int)(getResources().getDisplayMetrics().density * 190);
+                  root.addView(logo, new LinearLayout.LayoutParams(size, size));
+                  title = new TextView(this);
+                  title.setTextColor(Color.rgb(22, 22, 24));
+                  title.setTextSize(25);
+                  title.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+                  title.setLetterSpacing(0.22f);
+                  title.setGravity(Gravity.CENTER);
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+                  lp.topMargin = (int)(getResources().getDisplayMetrics().density * 18);
+                  root.addView(title, lp);
+                  setContentView(root);
               }
               @Override protected void onResume() {
                   super.onResume();
-                  handler.postDelayed(next, 1500);
+                  index = 0;
+                  if (title != null) title.setText("");
+                  handler.removeCallbacks(type);
+                  handler.removeCallbacks(next);
+                  handler.postDelayed(type, 250);
               }
               @Override protected void onPause() {
                   super.onPause();
+                  handler.removeCallbacks(type);
                   handler.removeCallbacks(next);
               }
           }
