@@ -125,6 +125,7 @@ fun ChatWithDrawer(
     val adaptive = LocalAdaptiveLayout.current
     val permanent = adaptive.hasNavigation
     val ui by vm.ui.collectAsState()
+    var showMainModelPicker by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
     val runId = ui.exchanges.lastOrNull()?.runId
     var preferConversations by rememberSaveable(ui.conversationId, runId) { mutableStateOf(false) }
     val screenAvailable = chatActive && permanent && frames != null && ui.pip.visible
@@ -446,6 +447,9 @@ fun ChatWithDrawer(
                     permanent = permanent,
                     open = open,
                     onShowScreen = if (screenAvailable) ({ preferConversations = false; vm.expandPip() }) else null,
+                    modelLabel = ui.mainModel.label ?: ui.mainModel.globalLabel,
+                    modelCount = ui.mainModel.options.size,
+                    onModelPicker = { showMainModelPicker = true },
                     onPlans = { leave(onPlans) },
                     onMiniApps = { leave(onMiniApps) },
                     onFiles = { leave(onFiles) },
@@ -531,6 +535,14 @@ fun ChatWithDrawer(
                     onNewInProject = { pid -> close { vm.newConversation(pid); onRegularChat() } },
                     onProjectActions = { project, bounds -> actingProject = project to bounds },
                 )
+                if (showMainModelPicker) {
+                    MainModelSheet(
+                        ui = ui.mainModel,
+                        onPick = vm::chooseMainModel,
+                        onMore = { showMainModelPicker = false; leave(onSettings) },
+                        onDismiss = { showMainModelPicker = false },
+                    )
+                }
             },
             sideContent = if (screenDocked) ({
                 val run = ui.conversationId?.let(operationRun)
