@@ -5,6 +5,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import com.wangzan101.mika.settings.ThemeAccent
+import com.wangzan101.mika.settings.ThemeStyle
 
 /**
  * 界面用到的全部颜色。页面一律从 [MikaTheme.colors] 取,不写死色值。
@@ -180,6 +181,29 @@ val DarkColors = MikaColors(
     grid = Color(0x12FFFFFF),
     isDark = true,
 )
+
+/** Apply one of the seven visual presets to the app's surface palette. */
+fun MikaColors.withStyle(style: ThemeStyle): MikaColors {
+    val surfaces: List<Color> = when (style) {
+        ThemeStyle.Minimal -> listOf(bg, surface, fill, glass, glassEdge, edge, cardShadow)
+        ThemeStyle.LiquidGlass -> listOf(bg, surface, fill, glass.copy(alpha = if (isDark) 0.78f else 0.84f), accent.copy(alpha = 0.20f), edge, floatShadow)
+        ThemeStyle.Brutalist -> listOf(bg, surface, fill, surface, ink.copy(alpha = 0.55f), ink.copy(alpha = 0.32f), Color.Transparent)
+        ThemeStyle.Maximal -> listOf(accentSoft.compositeOver(bg), surface, accentSoft, glass, accent.copy(alpha = 0.34f), accent.copy(alpha = 0.24f), cardShadow)
+        ThemeStyle.Neumorphic -> listOf(bg, bg, surface.copy(alpha = 0.72f), surface.copy(alpha = 0.88f), edge, edge, cardShadow)
+        ThemeStyle.Frontier -> if (isDark) listOf(Color(0xFF07131D), Color(0xFF102432), Color(0xFF173343), Color(0xD9102633), Color(0x5534D6C8), Color(0x3334D6C8), Color.Transparent)
+            else listOf(Color(0xFFF0F8FA), Color(0xFFFFFFFF), Color(0xFFE1F1F3), Color(0xDFFFFFFF), Color(0x44328F9B), Color(0x22328F9B), cardShadow)
+        ThemeStyle.Classic -> listOf(if (isDark) Color(0xFF17191F) else Color(0xFFF4F2ED), surface, fill, glass, glassEdge, edge, cardShadow)
+    }
+    return MikaColors(
+        bg = surfaces[0], surface = surfaces[1], fill = surfaces[2],
+        ink = ink, ink2 = ink2, ink3 = ink3, inkSoft = inkSoft,
+        hair = hair, edge = surfaces[5], accent = accent, accentSoft = accentSoft, onAccent = onAccent,
+        ok = ok, okSoft = okSoft, warn = warn, warnSolid = warnSolid, warnSoft = warnSoft,
+        bad = bad, badSoft = badSoft, neutralSoft = neutralSoft, answer = answer, greySoft = greySoft,
+        glass = surfaces[3], glassEdge = surfaces[4], cardShadow = surfaces[6], floatShadow = floatShadow,
+        thumb = thumb, series = series, seriesOther = seriesOther, grid = grid, isDark = isDark,
+    )
+}
 
 /** 按深浅色和强调色取整套颜色。蓝色就是 [LightColors] / [DarkColors] 本身;别的颜色只换强调色那三项。 */
 fun palette(dark: Boolean, accent: ThemeAccent): MikaColors {
