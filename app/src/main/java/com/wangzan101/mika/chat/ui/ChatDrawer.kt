@@ -165,7 +165,7 @@ fun ChatDrawer(
             MikaLogo(28.dp, shape = SquircleShape)
             Spacer(Modifier.width(10.dp))
             // 系统字、中等字重:「Mika」只是署名,不抢下面的功能
-            Text("Mika", style = MikaType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
+            Text("ANVIA INTELLIGENCE", style = MikaType.Title.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold), color = c.ink, maxLines = 1)
             Spacer(Modifier.weight(1f))
             // 多选从长按菜单进;进去以后这里换成「取消」,返回键同样能退出
             if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
@@ -178,7 +178,6 @@ fun ChatDrawer(
         // 用户自己的东西和常用功能;设置里只放配置
         val entries = listOf(
             // 在手机外面找 Mika:别的 AI 来用它、从聊天软件发任务;地球留给浏览器,这里用链接和对话气泡
-            DrawerEntry("connect", MikaIcons.Link, stringResource(R.string.mcp_title), "drawer-connect-ai", onConnectAi),
             DrawerEntry("channels", MikaIcons.Chats, stringResource(R.string.messaging_channels_title), "drawer-channels", onChannels),
             DrawerEntry("saved", MikaIcons.Star, stringResource(R.string.recommendations_title), "drawer-saved-tasks", onSavedTasks),
             DrawerEntry("plans", MikaIcons.Clock, stringResource(R.string.drawer_plans), "drawer-plans", onPlans),
