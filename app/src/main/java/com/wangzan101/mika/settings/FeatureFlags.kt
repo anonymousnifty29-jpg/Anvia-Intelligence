@@ -137,6 +137,15 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         prefs.edit().putLong(LOGO_VERSION, version).commit()
     }
 
+    /** Payment permission preference only; payment PINs are never stored here. Default is Ask First. */
+    fun paymentFullAccess(): Boolean = prefs.getBoolean(PAYMENT_FULL_ACCESS, false)
+
+    fun setPaymentFullAccess(enabled: Boolean) {
+        prefs.edit().putBoolean(PAYMENT_FULL_ACCESS, enabled).commit()
+    }
+
+    fun paymentFullAccessChanges(): Flow<Boolean> = changes(setOf(PAYMENT_FULL_ACCESS), ::paymentFullAccess)
+
     /** 主动能力(见 [com.wangzan101.mika.proactive.ProactiveRuntime]):读所选 App 的通知;默认关。 */
     fun proactive(): Boolean = prefs.getBoolean(PROACTIVE, false)
 
@@ -245,6 +254,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val PROACTIVE = "proactive"
         private const val THEME_MODE = "theme_mode"
         private const val THEME_STYLE = "theme_style"
+        private const val PAYMENT_FULL_ACCESS = "payment_full_access"
         private const val SPLASH_SKIP = "splash_skip"
         private const val THEME_ACCENT = "theme_accent"
         private const val SKIN_VERSION = "skin_version"
