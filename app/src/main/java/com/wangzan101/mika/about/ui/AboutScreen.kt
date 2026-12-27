@@ -161,7 +161,7 @@ fun AboutScreen(
             ListRow(MikaIcons.Lines, AboutCopy.CHANGELOG, onClick = { sheet = AboutSheet.Changelog }) { RowChevron() }
         }
         GroupCard {
-            ListRow(MikaIcons.Mail, "Contact support", "Send a message to support@pooravtech.in", first = true, onClick = { sheet = AboutSheet.Support }) { RowChevron() }
+            ListRow(MikaIcons.Chats, "Contact support", "Send a message to support@pooravtech.in", first = true, onClick = { sheet = AboutSheet.Support }) { RowChevron() }
             ListRow(MikaIcons.Bug, AboutCopy.FEEDBACK, first = true, onClick = { sheet = AboutSheet.Feedback }) { RowChevron() }
             ListRow(MikaIcons.Chats, AboutCopy.GROUP, AboutCopy.GROUP_SUB, onClick = { sheet = AboutSheet.Group }) { RowChevron() }
             ListRow(MikaIcons.XMark, AboutCopy.FOLLOW, MikaLinks.X_HANDLE, onClick = { onOpenUrl(MikaLinks.X) }) { RowChevron() }
