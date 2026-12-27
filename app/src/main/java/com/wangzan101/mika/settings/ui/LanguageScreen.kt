@@ -22,15 +22,12 @@ import androidx.compose.ui.platform.LocalContext
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.ThemeAccent
 import com.wangzan101.mika.settings.ThemeMode
-import com.wangzan101.mika.settings.ThemeStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import com.wangzan101.mika.ui.theme.accentTone
 import com.wangzan101.mika.ui.theme.SkinImage
-import com.wangzan101.mika.ui.theme.LogoImage
-import com.wangzan101.mika.ui.components.MikaLogo
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -75,18 +72,11 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
     // 跟着设置走:任务里改了外观,这页也对得上
     val themeMode by remember(flags) { flags.themeModeChanges() }.collectAsState(flags.themeMode())
     val themeAccent by remember(flags) { flags.themeAccentChanges() }.collectAsState(flags.themeAccent())
-    val themeStyle by remember(flags) { flags.themeStyleChanges() }.collectAsState(flags.themeStyle())
     val skin by remember(flags) { flags.skinChanges() }.collectAsState(flags.skin())
     val scope = rememberCoroutineScope()
     val pickSkin = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
             if (!SkinImage.import(context, uri)) Toast.makeText(context, R.string.skin_failed, Toast.LENGTH_SHORT).show()
-        }
-    }
-    val logoVersion by remember(flags) { flags.logoVersionChanges() }.collectAsState(flags.logoVersion())
-    val pickLogo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch {
-            if (!LogoImage.import(context, uri)) Toast.makeText(context, R.string.skin_failed, Toast.LENGTH_SHORT).show()
         }
     }
     PageScaffold(stringResource(R.string.appearance_title), onBack) {
@@ -107,25 +97,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
         }
         GroupLabel("Visual style")
         GroupCard {
-            Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.APPEARANCE)) {
-                ThemeStyle.entries.forEachIndexed { idx, style ->
-                    val label = when (style) {
-                        ThemeStyle.Minimal -> "Minimal"
-                        ThemeStyle.LiquidGlass -> "Liquid Glass"
-                        ThemeStyle.Brutalist -> "Brutalist"
-                        ThemeStyle.Maximal -> "Maximal"
-                        ThemeStyle.Neumorphic -> "Neumorphic"
-                        ThemeStyle.Frontier -> "Frontier"
-                        ThemeStyle.Classic -> "Classic"
-                    }
-                    RadioRow(
-                        label,
-                        selected = style == themeStyle,
-                        first = idx == 0,
-                        onClick = { if (style != themeStyle) flags.setThemeStyle(style) },
-                    )
-                }
-            }
+            Text("Maximalist Liquid Glass", Modifier.padding(horizontal = 16.dp, vertical = 14.dp), style = MikaType.Body, color = MikaTheme.colors.ink)
         }
         GroupLabel(stringResource(R.string.accent_group))
         GroupCard {
