@@ -66,7 +66,7 @@ class BrowserDownloads(context: Context, dir: File) {
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setAllowedOverMetered(true)
             .setAllowedOverRoaming(false)
-            .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+            .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "ANVIA Intelligence/Downloads/$name")
         mime?.takeIf { it.isNotBlank() }?.let(request::setMimeType)
         userAgent.takeIf { it.isNotBlank() }?.let { request.addRequestHeader("User-Agent", it) }
         val id = runCatching { m.enqueue(request) }.getOrNull() ?: return null
